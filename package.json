@@ -1,0 +1,28 @@
+{
+  "name": "control-tracker",
+  "productName": "Control",
+  "version": "0.5.3",
+  "description": "Трекер времени в приложениях для Windows",
+  "main": "main.js",
+  "private": true,
+  "author": "Control contributors",
+  "license": "UNLICENSED",
+  "scripts": {
+    "predist": "node scripts/build-comet.js",
+    "prepack": "node scripts/build-comet.js",
+    "prestart": "node scripts/build-comet.js",
+    "postinstall": "install-electron",
+    "start": "electron .",
+    "test": "node --test test/tracker.test.js test/ignore.test.js",
+    "icons": "node scripts/make-icons.js",
+    "pack": "electron-builder --win --dir",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "koffi": "^3.5.0"
+  }
+}

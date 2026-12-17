@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ru" >
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Control — трекер времени</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="personal.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <path d="M19.4 13a7.5 7.5 0 0 0 .1-1 7.5 7.5 0 0 0-.1-1l2.1-1.6a.5.5 0 0 0 .1-.7l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.7 7.7 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.5l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.7L4.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.7l2 3.4c.1.2.4.3.6.2l2.5-1a7.7 7.7 0 0 0 1.7 1l.4 2.6c0 .3.2.5.5.5h4c.3 0 .5-.2.5-.5l.4-2.6a7.7 7.7 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.7L19.4 13z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 8h11v6a5 5 0 0 1-10 0zM16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M4 21h13"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="M3 3l18 18"/>
+      <path d="M10.6 5.3A10 10 0 0 1 12 5.2c6 0 9.5 6.8 9.5 6.8a17 17 0 0 1-2.8 3.6M6.6 6.6A16.6 16.6 0 0 0 2.5 12s3.5 6.8 9.5 6.8a9.6 9.6 0 0 0 4.2-1"/>
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="12.5" fill="none" stroke="currentColor" stroke-width="4"/>
+        <path d="M16 16V7a9 9 0 0 1 9 9z" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Control</span>
+    </div>
+
+
+
+    <nav id="pages" aria-label="Разделы">
+      <button data-page="overview" aria-pressed="true">Обзор</button>
+      <button data-page="reports">Отчёты</button>
+      <button data-page="tasks">Задачи<span id="taskDot" hidden> ●</span></button>
+      <button data-page="goals">Цели</button>
+    </nav>
+    <div class="topbar-actions">
+      <div class="live" id="live" data-status="active">
+        <span class="live-dot"></span><span class="live-text" id="liveText">Записываю</span>
+      </div>
+      <button class="btn" id="pauseBtn">
+        <svg class="icon"><use href="#i-pause"/></svg><span id="pauseLabel">Пауза</span>
+      </button>
+      <button class="icon-btn" id="theme" title="Сменить тему" aria-label="Сменить тему">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Настройки" aria-expanded="false" aria-controls="settings">
+        <svg class="icon"><use href="#i-gear"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="content" id="content" data-page="overview">
+    <div class="error" id="error" hidden></div>
+
+    <section class="toolbar">
+      <div class="date-nav">
+        <button class="icon-btn" id="prev" aria-label="Предыдущий день" title="Предыдущий день (←)">‹</button>
+        <button id="pick" popovertarget="calendar"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span id="dateText"></span></button>
+        <button class="icon-btn" id="next" aria-label="Следующий день" title="Следующий день (→)">›</button>
+        <button class="btn" id="today">Сегодня</button>
+      </div>
+      <h1 id="periodTitle" hidden></h1>
+          <nav class="ranges" role="tablist" aria-label="Период">
+      <button class="range is-active" role="tab" data-range="today" aria-selected="true">День</button>
+      <button class="range" role="tab" data-range="week" aria-selected="false">7 дней</button>
+      <button class="range" role="tab" data-range="month" aria-selected="false">30 дней</button>
+      <button class="range" role="tab" data-range="all" aria-selected="false">Всё время</button>
+      <button class="range" role="tab" data-range="custom" aria-selected="false" popovertarget="interval">Период…</button>
+    </nav>
+
+
+    </section>
+    <form id="interval" popover>
+      <label>С <input type="date" id="fromDate" required></label>
+      <label>По <input type="date" id="toDate" required></label>
+      <button class="btn" type="submit">Показать</button>
+    </form>
+    <div id="calendar" popover>
+      <div class="month-nav"><button class="icon-btn" id="backMonth" aria-label="Предыдущий месяц">‹</button>
+      <strong id="monthName"></strong><button class="icon-btn" id="nextMonth" aria-label="Следующий месяц">›</button></div>
+      <div id="dates"></div>
+      <small>• &nbsp; Дни с записями</small>
+    </div>
+
+    <section class="hero">
+      <div class="total">
+        <div class="eyebrow" id="totalLabel">За компьютером сегодня</div>
+        <div class="total-value">
+          <span id="totalMain">0 мин</span><span class="total-sec" id="totalSec">0 с</span>
+        </div>
+        <div class="total-facts" id="totalFacts"></div>
+      </div>
+
+      <button id="balance" class="panel" title="Открыть отчёт по категориям"></button>
+      <aside class="now" id="now" data-status="active">
+        <div class="eyebrow">Сейчас</div>
+        <div class="now-body" id="nowBody"></div>
+      </aside>
+    </section>
+
+    <section id="reports" class="panel" hidden>
+      <div class="section-title"><h2>Отчёты</h2><button class="btn" id="export">Сохранить CSV ↓</button></div>
+      <div class="filters">
+        <nav id="kinds" aria-label="Отчёты">
+          <button data-kind="app" aria-pressed="true">Приложения</button>
+          <button data-kind="site">Сайты</button>
+          <button data-kind="session">Сеансы сайтов</button>
+          <button data-kind="day">По дням</button>
+        </nav>
+        <select id="category" aria-label="Категория"><option value="">Все категории</option><option value="focus">Продуктивно</option><option value="neutral">Нейтрально</option><option value="distract">Отвлекает</option></select>
+        <input type="search" id="filter" placeholder="Поиск" aria-label="Поиск по отчёту">
+      </div>
+      <div id="reportInfo" class="note"></div>
+      <table id="reportTable"><thead></thead><tbody></tbody></table>
+      <div id="reportFoot"></div>
+    </section>
+
+    <section id="tasks" hidden>
+      <div class="panel">
+        <div class="section-title"><h2>Таймер задачи</h2><span id="timerNote" class="note"></span></div>
+        <div id="running"></div>
+        <form id="taskForm" class="fields">
+          <input required maxlength="100" id="taskName" aria-label="Название задачи" placeholder="Что нужно сделать?">
+          <input list="projectList" maxlength="100" id="project" aria-label="Проект" placeholder="Проект (необязательно)">
+          <datalist id="projectList"></datalist>
+          <button class="btn primary" id="saveTask">Добавить задачу</button>
+          <button class="btn" type="button" id="cancelTask" hidden>Отмена</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="section-title"><h2>Мои проекты</h2><label class="note"><input id="showDone" type="checkbox"> Показать завершённые</label></div>
+        <div id="projects"></div>
+      </div>
+    </section>
+
+    <section id="goals" hidden>
+      <div class="panel">
+        <div class="section-title"><h2>Продуктивное время сегодня</h2><span id="goalTime"></span></div>
+        <progress id="goalBar" value="0" max="1"></progress>
+        <form id="goalForm" class="fields">
+          <label>Цель на каждый день <input type="number" id="goalMinutes" min="1" max="1440" required placeholder="120"> мин</label>
+          <button class="btn primary">Сохранить</button>
+          <button id="clearGoal" type="button" class="btn">Убрать цель</button>
+        </form>
+        <p class="note">Здесь учитывается время с отметкой «Продуктивно». Изменить категории можно в отчётах.</p>
+      </div>
+      <div class="panel">
+        <div class="section-title"><h2>Дневные лимиты</h2><label class="note"><input id="reminders" type="checkbox"> Уведомления о целях и лимитах</label></div>
+        <form id="limitForm" class="fields">
+          <select id="limitKey" required aria-label="Приложение или сайт"></select>
+          <label><input id="limitMinutes" type="number" value="60" min="1" max="1440" required> мин</label>
+          <button class="btn primary">Задать лимит</button>
+        </form>
+        <p class="note">Control предупредит за 5 минут и при достижении лимита. Для лимита до 5 минут включительно придёт только последнее уведомление. Блокировок нет.</p>
+        <div id="limits"></div>
+      </div>
+    </section>
+
+    <section class="block panel" id="ribbonBlock">
+      <div class="block-head">
+        <h2 id="ribbonTitle">Лента дня</h2>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="ribbon-axis" id="ribbonAxis" aria-hidden="true"></div>
+      <div id="ribbonHost"></div>
+    </section>
+
+    <section class="columns">
+      <div class="details">
+      <section class="panel" id="sitesPanel" hidden>
+        <div class="block-head">
+          <h2>Сайты в Comet</h2><span class="hint" id="sitesTime"></span>
+        </div>
+        <ol id="sites"></ol>
+        <div id="noDomain" title="Время Comet без записанного домена, включая историю до обновления"></div>
+      </section>
+      <div class="panel">
+        <div class="block-head">
+          <h2>По часам</h2><span class="hint" id="hoursHint"></span>
+        </div>
+        <div class="hours" id="hours"></div>
+        <div class="hour-labels" id="hourLabels" aria-hidden="true"></div>
+      </div>
+      </div>
+      <div class="panel ranking">
+        <div class="block-head">
+          <h2>Приложения</h2><span class="hint" id="appsHint"></span>
+        </div>
+        <input id="search" type="search" placeholder="Поиск приложения" aria-label="Поиск приложения">
+        <ol class="apps" id="apps"></ol>
+      </div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="popover" id="settings" role="dialog" aria-labelledby="settingsTitle" hidden>
+    <div class="popover-head">
+      <h2 id="settingsTitle">Настройки</h2>
+      <button class="icon-btn" id="settingsClose" aria-label="Закрыть настройки">
+        <svg class="icon"><use href="#i-x"/></svg>
+      </button>
+    </div>
+
+    <label class="setting">
+      <div>
+        <div class="setting-name">Запускать вместе с Windows</div>
+        <div class="setting-note">Учёт начинается сам после входа в систему</div>
+      </div>
+      <input type="checkbox" class="switch" id="autostart">
+    </label>
+
+    <label class="setting">
+      <div>
+        <div class="setting-name">Учитывать сайты в Comet</div>
+        <div class="setting-note">Только домен активной вкладки, без пути и параметров. Действует и в приватных окнах. Отключение сохранит историю.</div>
+      </div>
+      <input type="checkbox" class="switch" id="cometSites">
+    </label>
+
+    <label class="setting">
+      <div>
+        <div class="setting-name">Считать, что я отошёл, через</div>
+        <div class="setting-note">Без мыши и клавиатуры. Для активной вкладки YouTube в Comet таймер простоя отключён при включённом учёте сайтов.</div>
+      </div>
+      <select class="select" id="idleMinutes"></select>
+    </label>
+
+    <div class="setting">
+      <div>
+        <div class="setting-name">Не учитывать</div>
+        <div class="setting-note">Нажмите × рядом с приложением, чтобы вернуть его историю и возобновить учёт. Системные окна пропускаются автоматически.</div>
+        <div class="chips" id="ignoredChips"></div>
+      </div>
+    </div>
+
+    <div class="setting">
+      <div>
+        <div class="setting-name">Данные</div>
+        <div class="setting-note">Хранятся только на этом компьютере, в открытых JSON-файлах</div>
+        <code class="path" id="dataPath" title=""></code>
+      </div>
+      <button class="btn" id="openData">Открыть папку</button>
+    </div>
+
+    <div class="danger-row">
+      <button class="link-danger" id="resetBtn">Удалить все данные</button>
+      <span class="confirm" id="resetConfirm" hidden>
+        Удалить историю, задачи, категории и цели безвозвратно?
+        <button class="btn btn-danger" id="resetYes">Удалить</button>
+        <button class="link" id="resetNo">Отмена</button>
+      </span>
+    </div>
+  </div>
+
+  <dialog id="removeDialog" aria-labelledby="removeTitle">
+    <h2 id="removeTitle">Убрать из статистики?</h2>
+    <p>Control скроет <strong id="removeName"></strong> за все дни и перестанет учитывать время этого приложения. Программа останется на компьютере.</p>
+    <p class="note">Вернуть историю можно в настройках в разделе «Не учитывать».</p>
+    <form method="dialog">
+      <button class="btn" autofocus>Отмена</button>
+      <button class="btn btn-danger" value="remove">Убрать из статистики</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="metrics.js"></script>
+  <script src="personal.js"></script>
+  <script src="demo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

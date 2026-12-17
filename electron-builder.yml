@@ -1,0 +1,47 @@
+# Сборка .exe для Windows: npm run dist
+# Результат в dist/: установщик и портативный exe.
+
+appId: app.controltracker.desktop
+productName: Control
+copyright: Copyright © 2026 Control contributors
+
+directories:
+  output: dist
+  buildResources: assets
+
+# В приложение попадает только необходимое; node_modules с рабочими зависимостями добавляются автоматически
+files:
+  - main.js
+  - preload.js
+  - src/**
+  - renderer/**
+  - assets/**
+  - '!assets/CometAddress.exe'
+
+extraResources:
+  - from: assets/CometAddress.exe
+    to: CometAddress.exe
+
+# Нативная библиотека koffi должна лежать на диске, а не внутри архива приложения
+asarUnpack:
+  - node_modules/@koromix/**
+
+win:
+  icon: assets/icon.ico
+  # Интерфейс русский; остальные языки Chromium не нужны и только увеличивают размер
+  electronLanguages:
+    - ru
+    - en-US
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+nsis:
+  oneClick: true
+  artifactName: Control-Setup-${version}.${ext}
+  shortcutName: Control
+
+portable:
+  artifactName: Control-${version}-Portable.${ext}
