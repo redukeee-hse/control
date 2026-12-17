@@ -3,7 +3,8 @@
   <h1>Control</h1>
   <p><strong>A personal time tracker for Windows</strong></p>
   <p>Pick a day. See which apps you used, when you switched between them, and where your browser time went.</p>
-  <p><code>Windows x64</code> &nbsp; <code>Electron</code> &nbsp; <code>Local storage</code> &nbsp; <code>Russian UI</code></p>
+  <p><a href="https://github.com/redukeee-hse/control/releases/download/v0.5.3/Control-Setup-0.5.3.exe"><img src="docs/download.svg" width="302" height="48" alt="Download Control for Windows x64"></a></p>
+  <p><sub><a href="https://github.com/redukeee-hse/control/releases/tag/v0.5.3">v0.5.3 · Release notes and SHA-256</a> &nbsp; · &nbsp; Russian UI &nbsp; · &nbsp; Unsigned installer</sub></p>
   <p><a href="#try-it">Try it</a> &nbsp; · &nbsp; <a href="#how-time-is-counted">How it works</a> &nbsp; · &nbsp; <a href="#privacy">Privacy</a> &nbsp; · &nbsp; <a href="#how-control-was-made">About the project</a></p>
 </div>
 
@@ -29,9 +30,11 @@ Use the [weekly view](docs/week.png) to compare days. For work that spans severa
 
 ## Try it
 
+**Install on Windows x64.** [Download the installer](https://github.com/redukeee-hse/control/releases/download/v0.5.3/Control-Setup-0.5.3.exe) and run it. The installer is unsigned, so Windows may display a SmartScreen warning. You can compare the file’s SHA-256 with the [release notes](https://github.com/redukeee-hse/control/releases/tag/v0.5.3) before running it.
+
 **Preview without tracking.** Download the repository and open [renderer/index.html](renderer/index.html) in a browser. The preview generates sample activity in memory. You can explore the timeline without installing Electron or reading your Windows activity.
 
-**Run the desktop app.** Use Windows x64, Node.js 24 and npm. The build script uses the 64-bit .NET Framework C# compiler and WPF assemblies installed with Windows.
+**Run from source.** Use Windows x64, Node.js 24 and npm. The build script uses the 64-bit .NET Framework C# compiler and WPF assemblies installed with Windows.
 
 ```powershell
 git clone https://github.com/redukeee-hse/control.git
